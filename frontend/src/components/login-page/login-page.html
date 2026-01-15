@@ -1,0 +1,70 @@
+<div class="container mt-5 col-md-4">
+  <h3 class="text-center mb-3">Login</h3>
+
+  <div *ngIf="generalError" class="alert alert-danger" role="alert">
+    {{ generalError }}
+  </div>
+
+  <form (ngSubmit)="login(loginForm)" #loginForm="ngForm">
+    <div class="mb-3">
+      <label for="loginEmail" class="form-label">Email <span class="text-danger">*</span></label>
+      <input
+        type="email"
+        class="form-control"
+        [class.is-invalid]="(validateEmail() || serverErrors['email']) && loginForm.controls['email']?.touched"
+        [class.is-valid]="!validateEmail() && !serverErrors['email'] && loginForm.controls['email']?.touched && email"
+        [(ngModel)]="email"
+        name="email"
+        id="loginEmail"
+        required
+        placeholder="Enter your email"
+        [disabled]="isSubmitting"
+      />
+      <div class="invalid-feedback" *ngIf="validateEmail() && loginForm.controls['email']?.touched">
+        {{ validateEmail() }}
+      </div>
+      <div class="invalid-feedback" *ngIf="serverErrors['email']">
+        {{ serverErrors['email'] }}
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label for="loginPassword" class="form-label">Password <span class="text-danger">*</span></label>
+      <div class="input-group">
+        <input
+          [type]="showPassword ? 'text' : 'password'"
+          class="form-control"
+          [class.is-invalid]="(validatePassword() || serverErrors['password']) && loginForm.controls['password']?.touched"
+          [class.is-valid]="!validatePassword() && !serverErrors['password'] && loginForm.controls['password']?.touched && password"
+          [(ngModel)]="password"
+          name="password"
+          id="loginPassword"
+          required
+          placeholder="Enter your password"
+          [disabled]="isSubmitting"
+        />
+        <button type="button" class="btn btn-outline-secondary" (click)="showPassword = !showPassword" [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">
+          {{ showPassword ? 'Hide' : 'Show' }}
+        </button>
+      </div>
+      <div class="invalid-feedback" *ngIf="validatePassword() && loginForm.controls['password']?.touched">
+        {{ validatePassword() }}
+      </div>
+      <div class="invalid-feedback" *ngIf="serverErrors['password']">
+        {{ serverErrors['password'] }}
+      </div>
+    </div>
+
+    <button 
+      class="btn btn-primary w-100" 
+      type="submit"
+      [disabled]="loginForm.invalid || isSubmitting"
+    >
+      {{ isSubmitting ? 'Logging in...' : 'Login' }}
+    </button>
+  </form>
+
+  <p class="mt-3 text-center">
+    Don't have an account? <a routerLink="/signup" style="cursor: pointer; color: #0d6efd;">Signup</a>
+  </p>
+</div>

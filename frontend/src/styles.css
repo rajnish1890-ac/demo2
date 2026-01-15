@@ -1,0 +1,23 @@
+/* You can add global styles to this file, and also import other style files */
+/* Small helpers for the welcome/listing pages */
+body {
+	background: #f7fafc;
+	color: #1a202c;
+}
+
+.hero {
+	background: linear-gradient(135deg, #2c5282 0%, #1a202c 100%);
+	color: #ffffff;
+	padding: 48px 24px;
+	border-radius: 12px;
+	box-shadow: 0 8px 30px rgba(2,6,23,0.12);
+}
+
+.hero h1 { font-size: 2.2rem; margin-bottom: 0.25rem; color: inherit; }
+.hero p.lead { font-size: 1.05rem; opacity: 1; color: inherit; }
+
+/* feature-cards removed from welcome page; keep styles in case reused */
+.feature-cards { display:flex; gap:16px; margin-top:18px; color: inherit; }
+.feature-card { background:#fff; color: #1a202c; padding:18px; border-radius:10px; box-shadow:0 6px 18px rgba(2,6,23,0.06); flex:1; }
+
+.btn-cta { background: #d63384; border-color: #d63384; color: #fff; }

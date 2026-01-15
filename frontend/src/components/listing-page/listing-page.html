@@ -1,0 +1,216 @@
+<div class="container mt-4" *ngIf="isAuthenticated">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+      <div>
+        <h2>Product Management</h2>
+        <p class="welcome-text" *ngIf="userName">Welcome back, <strong>{{ userName }}</strong>!</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search Section -->
+  <div class="search-section">
+    <div class="row">
+      <div class="col-md-6">
+        <input
+          type="text"
+          class="form-control"
+          placeholder="Search products by name..."
+          [(ngModel)]="search"
+          (ngModelChange)="onSearchChange()"
+        />
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit Product Form -->
+  <div class="form-card">
+    <div class="form-card-header">
+      {{ editingId ? 'Edit Product' : 'Add New Product' }}
+    </div>
+    <div class="form-card-body">
+      <div *ngIf="generalError" class="alert alert-danger mb-3" role="alert">
+        {{ generalError }}
+      </div>
+      <form (ngSubmit)="submitForm($event, productForm)" #productForm="ngForm">
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <label for="productName" class="form-label">Product Name <span class="text-danger">*</span></label>
+            <input
+              type="text"
+              class="form-control"
+              [class.is-invalid]="(validateName() || formErrors['name']) && (productForm.controls['name']?.touched || formErrors['name'])"
+              [class.is-valid]="!validateName() && !formErrors['name'] && productForm.controls['name']?.touched && name"
+              [(ngModel)]="name"
+              name="name"
+              id="productName"
+              required
+              #nameInput="ngModel"
+              placeholder="Enter product name"
+              [disabled]="isSubmitting"
+              maxlength="200"
+            />
+            <div class="invalid-feedback" *ngIf="validateName() && (productForm.controls['name']?.touched || formErrors['name'])">
+              {{ validateName() }}
+            </div>
+            <div class="invalid-feedback" *ngIf="formErrors['name']">
+              {{ formErrors['name'] }}
+            </div>
+          </div>
+          <div class="col-md-4 mb-3">
+            <label for="productDescription" class="form-label">Description <span class="text-danger">*</span></label>
+            <input
+              type="text"
+              class="form-control"
+              [class.is-invalid]="(validateDescription() || formErrors['description']) && (productForm.controls['description']?.touched || formErrors['description'])"
+              [class.is-valid]="!validateDescription() && !formErrors['description'] && productForm.controls['description']?.touched && description"
+              [(ngModel)]="description"
+              name="description"
+              id="productDescription"
+              required
+              #descriptionInput="ngModel"
+              placeholder="Enter product description"
+              [disabled]="isSubmitting"
+              maxlength="1000"
+            />
+            <div class="invalid-feedback" *ngIf="validateDescription() && (productForm.controls['description']?.touched || formErrors['description'])">
+              {{ validateDescription() }}
+            </div>
+            <div class="invalid-feedback" *ngIf="formErrors['description']">
+              {{ formErrors['description'] }}
+            </div>
+          </div>
+          <div class="col-md-2 mb-3">
+            <label for="productInStock" class="form-label">In Stock <span class="text-danger">*</span></label>
+            <select
+              class="form-control"
+              [class.is-invalid]="formErrors['inStock'] && (productForm.controls['inStock']?.touched || formErrors['inStock'])"
+              [(ngModel)]="inStock"
+              name="inStock"
+              id="productInStock"
+              required
+              #inStockInput="ngModel"
+              [disabled]="isSubmitting"
+            >
+              <option [ngValue]="true">Yes</option>
+              <option [ngValue]="false">No</option>
+            </select>
+            <div class="invalid-feedback" *ngIf="formErrors['inStock']">
+              {{ formErrors['inStock'] }}
+            </div>
+          </div>
+          <div class="col-md-2 mb-3 d-flex align-items-end gap-2">
+            <button 
+              class="btn btn-primary w-100" 
+              type="submit"
+              [disabled]="productForm.invalid || isSubmitting"
+            >
+              {{ isSubmitting ? 'Saving...' : (editingId ? 'Update' : 'Add') }}
+            </button>
+            <button
+              class="btn btn-secondary"
+              type="button"
+              *ngIf="editingId"
+              (click)="resetForm()"
+              [disabled]="isSubmitting"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Products Table -->
+  <div *ngIf="!isProductFetched" class="text-center py-5">
+    <output class="d-block text-center" aria-live="polite" aria-atomic="true">
+      <div class="spinner-border text-primary">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+      <p class="mt-3">Loading products...</p>
+    </output>
+  </div>
+
+  <div *ngIf="isProductFetched" class="products-table-container">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">Product Name</th>
+            <th scope="col">Description</th>
+            <th scope="col">Stock Status</th>
+            <th scope="col" style="width: 180px">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+
+        
+
+          <tr *ngFor="let product of products; let i = index">
+            <td><strong>{{ ((currentPage-1)*pageSize) + (i + 1) }}</strong></td>
+            <td><strong>{{ product.itemName }}</strong></td>
+            <td>{{ product.description || '-' }}</td>
+            <td>
+              <span class="badge-stock" [class.yes]="product.inStock" [class.no]="!product.inStock">
+                {{ product.inStock ? 'In Stock' : 'Out of Stock' }}
+              </span>
+            </td>
+            <td>
+              <button
+                class="btn btn-sm btn-outline-primary me-2"
+                type="button"
+                (click)="edit(product, $event)"
+                [disabled]="isSubmitting"
+              >
+                Edit
+              </button>
+              <ng-container *ngIf="confirmDeleteId !== product.id">
+                <button
+                  class="btn btn-sm btn-outline-danger"
+                  type="button"
+                  (click)="delete(product, $event)"
+                  [disabled]="isSubmitting"
+                >
+                  Delete
+                </button>
+              </ng-container>
+              <ng-container *ngIf="confirmDeleteId === product.id">
+                <div class="d-flex gap-2 align-items-center">
+                  <button class="btn btn-sm btn-danger" (click)="delete(product, $event)">Confirm</button>
+                  <button class="btn btn-sm btn-secondary" (click)="cancelDeleteConfirm()">Cancel</button>
+                </div>
+              </ng-container>
+            </td>
+          </tr>
+          <tr *ngIf="products.length === 0">
+            <td colspan="5" class="empty-state">
+              <div class="empty-state-icon">📦</div>
+              <h5>No products found</h5>
+              <p class="text-muted">Start by adding your first product above!</p>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <!-- Pagination -->
+    <div class="d-flex justify-content-between align-items-center mt-3">
+      <div>
+        <small class="text-muted">Showing page {{ currentPage }} of {{ totalPages }} — {{ totalItems }} items</small>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-sm btn-outline-secondary" (click)="prevPage()" [disabled]="currentPage<=1">Prev</button>
+        <button class="btn btn-sm btn-outline-secondary" *ngFor="let p of pages" (click)="goToPage(p)" [class.active]="currentPage===p">{{ p }}</button>
+        <button class="btn btn-sm btn-outline-secondary" (click)="nextPage()" [disabled]="currentPage>=totalPages">Next</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="!isAuthenticated" class="container mt-4">
+  <div class="alert alert-warning">
+    Please log in to view products.
+  </div>
+</div>

@@ -1,0 +1,92 @@
+<div class="app-container" (keydown)="handleKeyDown($event)" (keypress)="handleKeyPress($event)" (keyup)="handleKeyUp($event)">
+  <!-- Sidebar Overlay (Mobile) -->
+  <button 
+    class="sidebar-overlay" 
+    *ngIf="isAuthenticated && sidebarOpen()"
+    (click)="closeSidebar()"
+    (keydown.enter)="closeSidebar()"
+    (keydown.space)="closeSidebar()"
+    [class.active]="sidebarOpen()"
+    [attr.aria-label]="'Close sidebar'"
+    type="button"
+  ></button>
+
+  <!-- Left Sidebar Navbar - Only show when authenticated -->
+  <nav 
+    class="sidebar-nav" 
+    *ngIf="isAuthenticated"
+    [class.open]="sidebarOpen()"
+    [class.closed]="!sidebarOpen()"
+  >
+    <div class="sidebar-header">
+      <a class="sidebar-brand" routerLink="/listing" (click)="closeSidebar()">
+        <span class="brand-icon"></span>
+        <span class="brand-text" *ngIf="sidebarOpen()">Product App</span>
+      </a>
+      <button class="sidebar-toggle-btn" (click)="toggleSidebar()" [title]="sidebarOpen() ? 'Close sidebar' : 'Open sidebar'">
+        <span>{{ sidebarOpen() ? '✕' : '☰' }}</span>
+      </button>
+    </div>
+    
+    <ul class="sidebar-nav-list">
+      <li class="nav-item">
+        <a class="nav-link" routerLink="/listing" routerLinkActive="active" (click)="closeSidebar()">
+          <span class="nav-icon"></span>
+          <span class="nav-text" *ngIf="sidebarOpen()">Products</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" routerLink="/welcome" routerLinkActive="active" (click)="closeSidebar()">
+          <span class="nav-icon"></span>
+          <span class="nav-text" *ngIf="sidebarOpen()">Welcome</span>
+        </a>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <div class="user-info" *ngIf="sidebarOpen()">
+        <div class="user-avatar">
+          {{ auth.userName().charAt(0).toUpperCase() || 'U' }}
+        </div>
+        <div class="user-details">
+          <small class="user-label">Logged in as</small>
+          <strong class="user-name">{{ auth.userName() }}</strong>
+        </div>
+      </div>
+      <button class="logout-btn" (click)="auth.logout()">
+        <span class="logout-icon"></span>
+        <span class="logout-text" *ngIf="sidebarOpen()">Logout</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Floating Toggle Button (Desktop - when sidebar is closed) -->
+  <button 
+    class="floating-toggle-btn" 
+    *ngIf="isAuthenticated && !sidebarOpen()"
+    (click)="toggleSidebar()"
+    title="Open sidebar"
+  >
+    <span>☰</span>
+  </button>
+
+  <!-- Main Content Area -->
+  <div class="main-content" [class.sidebar-open]="sidebarOpen() && isAuthenticated" [class.sidebar-closed]="!sidebarOpen() && isAuthenticated">
+    <!-- Top Navigation Bar (Mobile) -->
+    <div class="top-navbar" *ngIf="isAuthenticated">
+      <button class="mobile-menu-btn" (click)="toggleSidebar()">
+        <span>☰</span>
+      </button>
+      <h3 class="page-title">Product Management</h3>
+      <div class="user-badge-mobile">
+        <span class="user-avatar-small">{{ auth.userName().charAt(0).toUpperCase() || 'U' }}</span>
+        <span class="user-name-small">{{ auth.userName() }}</span>
+      </div>
+    </div>
+
+    <!-- Page Content -->
+    <div class="page-content">
+      <router-outlet></router-outlet>
+    </div>
+  </div>
+</div>

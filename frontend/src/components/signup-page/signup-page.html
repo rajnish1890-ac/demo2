@@ -1,0 +1,119 @@
+<div class="container mt-5 col-md-4">
+  <h3 class="text-center mb-3">Signup</h3>
+
+  <div *ngIf="generalError" class="alert alert-danger" role="alert">
+    {{ generalError }}
+  </div>
+
+  <form (ngSubmit)="signup(signupForm)" #signupForm="ngForm">
+    <div class="mb-3">
+      <label for="signupName" class="form-label">Name <span class="text-danger">*</span></label>
+      <input
+        type="text"
+        class="form-control"
+        [class.is-invalid]="(validateName() || serverErrors['name']) && signupForm.controls['name']?.touched"
+        [class.is-valid]="!validateName() && !serverErrors['name'] && signupForm.controls['name']?.touched && name"
+        [(ngModel)]="name"
+        name="name"
+        id="signupName"
+        required
+        placeholder="Enter your full name"
+      />
+      <div class="invalid-feedback" *ngIf="validateName() && signupForm.controls['name']?.touched">
+        {{ validateName() }}
+      </div>
+      <div class="invalid-feedback" *ngIf="serverErrors['name']">
+        {{ serverErrors['name'] }}
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label for="signupEmail" class="form-label">Email <span class="text-danger">*</span></label>
+      <input
+        type="email"
+        class="form-control"
+        [class.is-invalid]="(validateEmail() || serverErrors['email']) && signupForm.controls['email']?.touched"
+        [class.is-valid]="!validateEmail() && !serverErrors['email'] && signupForm.controls['email']?.touched && email"
+        [(ngModel)]="email"
+        name="email"
+        id="signupEmail"
+        required
+        placeholder="Enter your email"
+      />
+      <div class="invalid-feedback" *ngIf="validateEmail() && signupForm.controls['email']?.touched">
+        {{ validateEmail() }}
+      </div>
+      <div class="invalid-feedback" *ngIf="serverErrors['email']">
+        {{ serverErrors['email'] }}
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label for="signupPassword" class="form-label">Password <span class="text-danger">*</span></label>
+      <div class="input-group">
+        <input
+          [type]="showPassword ? 'text' : 'password'"
+          class="form-control"
+          [class.is-invalid]="(validatePassword() || serverErrors['password']) && signupForm.controls['password']?.touched"
+          [class.is-valid]="!validatePassword() && !serverErrors['password'] && signupForm.controls['password']?.touched && password"
+          [(ngModel)]="password"
+          name="password"
+          id="signupPassword"
+          required
+          placeholder="Enter your password"
+        />
+        <button type="button" class="btn btn-outline-secondary" (click)="showPassword = !showPassword" [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">
+          {{ showPassword ? 'Hide' : 'Show' }}
+        </button>
+      </div>
+      <div class="invalid-feedback" *ngIf="validatePassword() && signupForm.controls['password']?.touched">
+        {{ validatePassword() }}
+      </div>
+      <div class="invalid-feedback" *ngIf="serverErrors['password']">
+        {{ serverErrors['password'] }}
+      </div>
+      <small class="form-text text-muted d-block mt-2">
+        Password must have: 8+ characters, 1 letter, 1 number, 1 special character (!@#$%^&*...)
+      </small>
+    </div>
+
+    <div class="mb-3">
+      <label for="signupConfirmPassword" class="form-label">Confirm Password <span class="text-danger">*</span></label>
+      <div class="input-group">
+        <input
+          [type]="showConfirmPassword ? 'text' : 'password'"
+          class="form-control"
+          [class.is-invalid]="(validateConfirmPassword() || serverErrors['confirmPassword']) && signupForm.controls['confirmPassword']?.touched"
+          [class.is-valid]="!validateConfirmPassword() && !serverErrors['confirmPassword'] && signupForm.controls['confirmPassword']?.touched && confirmPassword"
+          [(ngModel)]="confirmPassword"
+          name="confirmPassword"
+          id="signupConfirmPassword"
+          required
+          placeholder="Confirm your password"
+        />
+        <button type="button" class="btn btn-outline-secondary" (click)="showConfirmPassword = !showConfirmPassword" [attr.aria-label]="showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'">
+          {{ showConfirmPassword ? 'Hide' : 'Show' }}
+        </button>
+      </div>
+      <div class="invalid-feedback" *ngIf="validateConfirmPassword() && signupForm.controls['confirmPassword']?.touched">
+        {{ validateConfirmPassword() }}
+      </div>
+      <div class="invalid-feedback" *ngIf="serverErrors['confirmPassword']">
+        {{ serverErrors['confirmPassword'] }}
+      </div>
+    </div>
+
+    <button 
+      class="btn btn-success w-100" 
+      type="submit"
+      [disabled]="signupForm.invalid || isSubmitting || passwordsMismatch"
+    >
+      {{ isSubmitting ? 'Signing up...' : 'Signup' }}
+    </button>
+  </form>
+
+  <p class="text-center mt-3">
+    Already have an account?
+    <a routerLink="/login" class="btn-primary style:cursor">Login</a>
+  </p>
+</div>
